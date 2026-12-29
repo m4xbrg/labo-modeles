@@ -116,9 +116,9 @@ Elle reste un showcase autonome. Elle relève du module 36 (copie et division du
 - **Type** : showcase · **statut** : `built` · **production** : aucune (modèle autonome)
 - **Collection** : aucune
 - **Modules** : 13 Gravitation et orbites (`supporting`), 08 Non-linéarité, stabilité et chaos (`supporting`), 11 Énergie et quantité de mouvement (`supporting`)
-- **Actes** : I Le huit · II Deux mondes jumeaux · III L’éjection · IV Le triangle · V À toi
-- **Interaction** : Corps et flèches de vitesse glissables, masses, frise du temps réversible, jumeau à écart réglable, poussée et repère tournant, préréglages libres.
-- **Notes** : Moteur verrouillé `prompts/moteurs/trois-corps.js` et ses tests. Intégrateur adaptatif sans adoucissement, arrêt à la collision (0,0001 UA). Le curseur d'écart s'arrête à 10⁻⁶ : à 10⁻⁸, le temps de séparation dépend de la précision du calcul. Plan, points, Newton seulement. **À faire essayer à Max.**
+- **Actes** : I Le huit · II Deux mondes jumeaux · III L’éjection · IV Le triangle · V Ceux qui tiennent · VI Trois soleils · VII À toi
+- **Interaction** : Corps et flèches de vitesse glissables, masses, frise du temps réversible, jumeau à écart réglable, poussée et repère tournant, galerie de sept systèmes stables et un contre-exemple, trois soleils et une planète (ciel et température), nombre d’étoiles (1 à 4) et de planètes (0 à 5) au choix.
+- **Notes** : Moteur verrouillé `prompts/moteurs/trois-corps.js` et ses tests. Intégrateur adaptatif sans adoucissement, arrêt à la collision (0,0001 UA). Le curseur d'écart s'arrête à 10⁻⁶ : à 10⁻⁸, le temps de séparation dépend de la précision du calcul. Plan, points, Newton seulement. Étendu à n corps le 2026-12-28 : les 23 compositions et les scénarios stables sont testés sur 300 unités, avec et sans poussée de 1 %. **À faire essayer à Max.**
 
 ### La réplication de l’ADN
 

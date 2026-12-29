@@ -32,6 +32,8 @@
     <li><a href="#chaos">L’horizon de prévision</a></li>
     <li><a href="#ejection">L’éjection</a></li>
     <li><a href="#triangle">Le triangle et sa stabilité</a></li>
+    <li><a href="#tiennent">Ceux qui tiennent</a></li>
+    <li><a href="#soleils">Trois soleils</a></li>
     <li><a href="#simplifie">Ce que la simulation simplifie</a></li>
     <li><a href="#chiffres">Les chiffres à retenir</a></li>
     <li><a href="#test">Teste-toi</a></li>
@@ -52,7 +54,9 @@
     <a class="carte" href="index.html?etape=II"><b>II · Deux mondes jumeaux</b><span>Disques et anneaux : le même système, parti avec un écart infime. Le graphe suit cet écart.</span></a>
     <a class="carte" href="index.html?etape=III"><b>III · L’éjection</b><span>Les masses 3, 4 et 5 lâchées au repos. L’une finit par partir.</span></a>
     <a class="carte" href="index.html?etape=IV"><b>IV · Le triangle</b><span>La solution de Lagrange, et le rapport de masses qui décide si elle tient.</span></a>
-    <a class="carte" href="index.html?etape=V"><b>V · À toi</b><span>Positions, vitesses et masses libres.</span></a>
+    <a class="carte" href="index.html?etape=V"><b>V · Ceux qui tiennent</b><span>Sept systèmes qui durent, de trois à huit corps, et un contre-exemple.</span></a>
+    <a class="carte" href="index.html?etape=VI"><b>VI · Trois soleils</b><span>La prémisse du roman de Liu Cixin : une planète prise entre trois soleils.</span></a>
+    <a class="carte" href="index.html?etape=VII"><b>VII · À toi</b><span>De une à quatre étoiles, jusqu’à cinq planètes ; positions, vitesses et masses libres.</span></a>
   </div>
   <p>Les disques sont les corps ; leur taille croît avec la masse, sans être à l’échelle. Le sillage montre le passé récent, la croix le <a class="terme" href="#def-centre">centre de masse</a>, immobile.</p>
 
@@ -65,18 +69,19 @@
     <p class="calc-t">Deux corps seulement : la durée d’un tour</p>
     <p>Masse totale M = <span class="var" data-nom="M" data-val="2" data-min="0.5" data-max="10" data-pas="0.5" data-dec="1">2</span> masses solaires ; séparation a = <span class="var" data-nom="a" data-val="0.4" data-min="0.1" data-max="3" data-pas="0.1" data-dec="1">0,4</span> UA.</p>
     <p>Période T = <output data-expr="sqrt(a**3/M)" data-dec="3"></output> an, soit <output data-expr="2*PI*sqrt(a**3/M)" data-dec="2"></output> unités de la planche.</p>
-    <p class="note">Troisième loi de Kepler, \(T^2 = a^3/M\) en années, unités astronomiques et masses solaires. Par défaut : la paire serrée de la scène V.</p>
+    <p class="note">Troisième loi de Kepler, \(T^2 = a^3/M\) en années, unités astronomiques et masses solaires. Par défaut : la paire serrée du scénario « Binaire + 1 », scène V.</p>
   </div>
   <dl class="defs">
     <div id="def-centre"><dt>Centre de masse</dt><dd>Moyenne des positions pondérée par les masses. Sans force extérieure, il avance en ligne droite ; la planche le garde au repos.</dd></div>
     <div id="def-choregraphie"><dt>Chorégraphie</dt><dd>Mouvement périodique où tous les corps suivent la même courbe, décalés dans le temps.</dd></div>
     <div id="def-horizon"><dt>Horizon de prévision</dt><dd>Durée après laquelle une petite erreur de départ est devenue plus grande que l’erreur tolérée.</dd></div>
     <div id="def-binaire"><dt>Binaire</dt><dd>Deux corps liés par la gravité, d’énergie totale négative l’un par rapport à l’autre.</dd></div>
+    <div id="def-circumbinaire"><dt>Planète circumbinaire</dt><dd>Planète qui tourne autour de deux étoiles à la fois, à l’extérieur de leur orbite.</dd></div>
     <div id="def-troyen"><dt>Astéroïde troyen</dt><dd>Petit corps qui partage l’orbite d’une planète, près d’un sommet de triangle équilatéral formé avec elle et le Soleil.</dd></div>
   </dl>
 
   <h2 id="special"><span class="n">3</span>Les solutions spéciales</h2>
-  <p>Pas de formule générale ne veut pas dire pas de solution. Euler (1767) trouve trois corps alignés qui le restent, Lagrange (1772) un triangle équilatéral. En 1993, Moore découvre par le calcul le « huit », une <a class="terme" href="#def-choregraphie">chorégraphie</a> ; Chenciner et Montgomery démontrent son existence en 2000. Depuis, les ordinateurs en ont trouvé des centaines d’autres, dont le « papillon » de la scène V (Šuvakov et Dmitrašinović, 2013).</p>
+  <p>Pas de formule générale ne veut pas dire pas de solution. Euler (1767) trouve trois corps alignés qui le restent, Lagrange (1772) un triangle équilatéral. En 1993, Moore découvre par le calcul le « huit », une <a class="terme" href="#def-choregraphie">chorégraphie</a> ; Chenciner et Montgomery démontrent son existence en 2000. Depuis, les ordinateurs en ont trouvé des centaines d’autres, dont le « papillon » de la scène VII (Šuvakov et Dmitrašinović, 2013).</p>
   <figure class="labo" data-src="index.html?embed&amp;etape=I" data-h="480" data-titre="Le huit">
     <figcaption><span><b>I</b>Laisse tourner, puis change la masse d’un corps. Une faible différence déforme la courbe sans la détruire.</span><a class="ouvrir" href="index.html?etape=I">Ouvrir à cette étape ↗</a></figcaption>
   </figure>
@@ -127,16 +132,42 @@
   </figure>
   <p>Le Soleil est environ mille fois plus massif que Jupiter : R dépasse largement 27. Les <a class="terme" href="#def-troyen">astéroïdes troyens</a> en profitent.</p>
 
-  <h2 id="simplifie"><span class="n">7</span>Ce que la simulation simplifie</h2>
+  <h2 id="tiennent"><span class="n">7</span>Ceux qui tiennent</h2>
+  <p>Le chaos n’est pas la règle partout : bien des étoiles vont par trois ou plus depuis des milliards d’années. Leur recette commune est l’emboîtement. Vue de loin, une paire serrée attire presque comme un seul point, et l’orbite lointaine redevient un problème à deux corps.</p>
+  <p>L’emboîtement a une limite. Une <a class="terme" href="#def-circumbinaire">planète circumbinaire</a> trop proche sent les deux étoiles passer l’une après l’autre ; ces à-coups changent son énergie, et elle finit par partir. Holman et Wiegert (1999) ont tiré de simulations une distance minimale. Pour deux étoiles sur une orbite circulaire :</p>
+  <div class="relation">\[ \frac{a_{\min}}{a_{\text{paire}}}\approx1{,}60+4{,}12\,\mu-5{,}09\,\mu^2,\qquad \mu=\frac{m_B}{m_A+m_B} \]
+    <p>L’excentricité de la paire augmente encore cette distance.</p></div>
+  <div class="calc">
+    <p class="calc-t">Jusqu’où rapprocher la planète ?</p>
+    <p>Paire de demi-grand axe <span class="var" data-nom="a" data-val="0.22" data-min="0.05" data-max="1" data-pas="0.01" data-dec="2">0,22</span> UA ; part de la petite étoile μ = <span class="var" data-nom="u" data-val="0.23" data-min="0.1" data-max="0.5" data-pas="0.01" data-dec="2">0,23</span>.</p>
+    <p>Distance minimale : <output data-expr="a*(1.6+4.12*u-5.09*u*u)" data-dec="2"></output> UA.</p>
+    <p class="note">Par défaut : les étoiles de Kepler-16, supposées en orbite circulaire. Avec leur excentricité réelle (0,16), la formule complète donne environ 0,65 UA ; la planète se tient à 0,70.</p>
+  </div>
+  <figure class="labo" data-src="index.html?embed&amp;etape=V&amp;panneau=1" data-h="560" data-titre="Ceux qui tiennent">
+    <figcaption><span><b>V</b>Lance « Deux soleils », pousse la planète, puis compare avec « Trop près ».</span><a class="ouvrir" href="index.html?etape=V">Ouvrir à cette étape ↗</a></figcaption>
+  </figure>
+  <p>Les autres systèmes de la scène V tiennent parce qu’une masse domine. C’est le cas des troyens, au sommet du triangle, et du collier de sept planètes, une forme étudiée par Maxwell pour les anneaux de Saturne. Le huit, lui, tient sans hiérarchie ni masse dominante.</p>
+  <p>« Tenir » a ici un sens précis : rien ne s’échappe ni ne se heurte pendant 300 unités de temps, soit 48 ans, même quand on pousse un corps de 1 % de la distance à son voisin. Les 23 compositions de la scène VII ont passé le même essai. Cela ne prouve rien pour des millions d’années.</p>
+
+  <h2 id="soleils"><span class="n">8</span>Trois soleils</h2>
+  <p>Dans <i>Le Problème à trois corps</i>, Liu Cixin imagine un monde éclairé par trois soleils. La scène VI reprend cette prémisse avec la gravité de Newton : trois étoiles de masses voisines (1,1, 0,95 et 0,85 masse solaire) et une planète de la masse de la Terre.</p>
+  <figure class="labo" data-src="index.html?embed&amp;etape=VI&amp;panneau=1" data-h="560" data-titre="Trois soleils">
+    <figcaption><span><b>VI</b>Accélère et surveille le ciel : un soleil qui grossit annonce souvent la fin d’une ère régulière.</span><a class="ouvrir" href="index.html?etape=VI">Ouvrir à cette étape ↗</a></figcaption>
+  </figure>
+  <p>Le départ vient d’une recherche par ordinateur parmi des milliers d’essais. La planète suit A, puis B, puis C, et traverse entre-temps des moments où aucun soleil ne la tient. Trois précisions de calcul donnent le même récit jusque vers \(t = 145\).</p>
+  <p>La température affichée ne compte que la lumière reçue, avec une luminosité proportionnelle à \(m^{3{,}5}\), une approximation courante pour des étoiles proches du Soleil. Une vraie atmosphère retarderait et adoucirait ces écarts.</p>
+
+  <h2 id="simplifie"><span class="n">9</span>Ce que la simulation simplifie</h2>
   <ul>
     <li><strong>Un plan.</strong> Le mouvement réel est en trois dimensions. Un départ plan reste plan, mais certaines instabilités sortent du plan et n’apparaissent pas ici.</li>
+    <li><strong>Des planètes voyantes.</strong> Leur disque est agrandi : à l’échelle, on ne les verrait pas. Seule leur masse les distingue des étoiles.</li>
     <li><strong>Des points.</strong> Ni rayon, ni marées, ni fusion. Sous 0,0001 UA (15 000 km), la planche déclare une collision et s’arrête ; de vraies étoiles se seraient touchées bien avant.</li>
     <li><strong>Newton seulement.</strong> Pas de relativité : la gravité agit instantanément et aucune énergie ne part en ondes gravitationnelles.</li>
     <li><strong>Un calcul, pas la vérité.</strong> L’intégrateur (Dormand-Prince, pas adaptatif, sans adoucissement) garde l’énergie à mieux qu’un millionième près, la lecture « dérive » le montre. Mais dans un système chaotique, l’erreur de calcul grandit elle aussi : loin dans le temps, la trajectoire affichée est une trajectoire possible, proche d’un départ très voisin. Vérifié sur la scène II : les temps de séparation sont stables quand on change la précision du calcul pour un écart de départ jusqu’à 10⁻⁶, et ne le sont plus à 10⁻⁸. Le curseur s’arrête donc à 10⁻⁶.</li>
-    <li><strong>L’étiquette « s’échappe ».</strong> Elle apparaît quand un corps s’éloigne avec une énergie positive par rapport à la paire, et à plus de quatre fois la taille de celle-ci. C’est un critère pratique ; il peut s’allumer brièvement à tort.</li>
+    <li><strong>L’étiquette « s’échappe ».</strong> Elle apparaît quand un corps s’éloigne avec une énergie positive par rapport aux autres, et assez loin d’eux : avec trois corps, à plus de quatre fois la taille de la paire restante. C’est un critère pratique ; il peut s’allumer brièvement à tort.</li>
   </ul>
 
-  <h2 id="chiffres"><span class="n">8</span>Les chiffres à retenir</h2>
+  <h2 id="chiffres"><span class="n">10</span>Les chiffres à retenir</h2>
   <div class="chiffres">
     <div><b>58 jours</b><span>l’unité de temps de la planche : un an / 2π.</span></div>
     <div><b>29,8 km/s</b><span>l’unité de vitesse : celle de la Terre sur son orbite.</span></div>
@@ -145,12 +176,12 @@
     <div><b>27</b><span>le seuil de Routh pour le triangle de Lagrange.</span></div>
   </div>
 
-  <h2 id="test"><span class="n">9</span>Teste-toi</h2>
+  <h2 id="test"><span class="n">11</span>Teste-toi</h2>
   <div class="quiz"><p class="q">Le problème des trois corps n’a pas de solution générale simple. Que faut-il en conclure ?</p><ul class="choix"><li>On ne peut rien calculer.</li><li data-bon>On peut calculer pas à pas, mais la prévision a un horizon.</li><li>Le mouvement est aléatoire.</li></ul><div class="corr">La loi est déterministe et s’intègre numériquement. C’est l’amplification des petits écarts qui limite la prévision.</div></div>
   <div class="quiz" data-reponse="3" data-tol="0.01"><p class="q">Que vaut R pour trois masses égales ?</p><div class="corr">\((3m)^2/(3m^2)=3\) : très loin de 27, le triangle est instable.</div></div>
   <div class="quiz"><p class="q">Une étoile est éjectée d’un trio. Qu’arrive-t-il à la paire restante ?</p><ul class="choix"><li data-bon>Elle se resserre.</li><li>Elle s’élargit.</li><li>Elle se sépare aussi.</li></ul><div class="corr">L’énergie totale est constante. La fugitive emporte une énergie positive, donc la paire est plus liée, donc plus serrée.</div></div>
 
-  <h2 id="suite"><span class="n">10</span>Pour aller plus loin</h2>
+  <h2 id="suite"><span class="n">12</span>Pour aller plus loin</h2>
   <ul>
     <li>Les orbites à deux corps et le barycentre : <a href="../fondations-rotation-gravitation/explication.html">Rotation, gravitation et orbites</a> (13).</li>
     <li>Sensibilité, exposants et bassins : <a href="../fondations-chaos/explication.html">Stabilité, bifurcations et chaos</a> (08).</li>
