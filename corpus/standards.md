@@ -84,7 +84,7 @@ Les six showcases suivent le gabarit LABO : un chapitre, leurs actes conservés,
 | La respiration cellulaire | Respiration cellulaire | 4 + vue « Tout le trajet » | Frise `scrub`, oxygène `o2`. |
 | Le neurone qui apprend | Neurone | 2 actes | Impulsion et Synapse ; sous-étapes automatiques et oscilloscope dans la scène. |
 | Ondes et interférences | Ondes et interférences | 6 | Hors collection ; sources, sondes et oscilloscope. |
-| Le problème des trois corps | Les trois corps | 5 | Construit directement au gabarit standard (2026-11-24) ; hors collection ; frise réversible, jumeau. |
+| Le problème des trois corps | Les trois corps | 7 | Construit directement au gabarit standard (2026-11-24) ; hors collection ; frise réversible, jumeau. |
 | La réplication de l’ADN | Réplication de l’ADN | 5 | Graphe de la distance à la fourche. |
 | Supernova par effondrement du cœur | Supernova | 8 | Frise logarithmique `tlBox`, sans curseur physique. |
 

@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le problème des trois corps — LABO</title>
-<meta name="description" content="Trois masses, une seule loi : le huit, l'effet d'un écart infime, une éjection, le triangle de Lagrange et un bac à sable libre.">
+<meta name="description" content="Trois masses, une seule loi : le huit, l'effet d'un écart infime, une éjection, le triangle de Lagrange, des systèmes qui tiennent et les trois soleils du roman et un bac à sable de deux à neuf corps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -61,11 +61,16 @@ input[type=range]::-moz-range-track{height:1px;background:var(--encre-3)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--papier);border:1.5px solid var(--encre);margin-top:-6px}
 input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--papier);border:1.5px solid var(--encre)}
 .rv{font:500 13px var(--mono);min-width:52px}
+html.labo-embed #scNote{display:none}
+#scNote{position:absolute;right:18px;bottom:16px;width:215px;margin:0;font:400 12px/1.5 var(--sans);color:#a9b1bc;pointer-events:none}
+.rv.nb{min-width:1ch;text-align:center}
+.btn:disabled{opacity:.35;cursor:default}
 [hidden]{display:none!important}
 @media (max-width:860px){
   .app{display:flex;flex-direction:column;height:auto}
   .scene{order:1;height:62vh;height:62svh;min-height:380px;flex:none}
   .controls{order:2;padding:12px 16px}
+  #scNote{top:14px;bottom:auto;right:14px;width:auto;left:104px;font-size:11.5px;line-height:1.4}
   .panel{order:3}
   .controls input[type=range]{width:84px}
 }
@@ -95,7 +100,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
   <dl class="sig">
     <dt>Échelle</dt><dd>~1 unité astronomique</dd>
     <dt>Temps</dt><dd>1 unité = 1 an / 2π</dd>
-    <dt>Modèle</dt><dd>trois points, gravité de Newton, plan</dd>
+    <dt>Modèle</dt><dd>des points, gravité de Newton, plan</dd>
   </dl>
 </div>
 <nav class="chapitres" id="stepper" aria-label="Chapitre et étapes du phénomène">
@@ -104,13 +109,16 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
     <button class="seg" data-a="1"><b>II</b><span>Deux mondes jumeaux</span></button>
     <button class="seg" data-a="2"><b>III</b><span>L’éjection</span></button>
     <button class="seg" data-a="3"><b>IV</b><span>Le triangle</span></button>
-    <button class="seg" data-a="4"><b>V</b><span>À toi</span></button>
+    <button class="seg" data-a="4"><b>V</b><span>Ceux qui tiennent</span></button>
+    <button class="seg" data-a="5"><b>VI</b><span>Trois soleils</span></button>
+    <button class="seg" data-a="6"><b>VII</b><span>À toi</span></button>
   </div></div>
 </nav>
 
 <div class="app">
   <main class="scene" id="scene">
-    <canvas id="cv" role="img" aria-label="Scène interactive : trois corps en attraction mutuelle et leurs trajectoires. Glisse un corps pour le déplacer, la pointe de sa flèche pour changer sa vitesse."></canvas>
+    <canvas id="cv" role="img" aria-label="Scène interactive : des corps en attraction mutuelle et leurs trajectoires. Glisse un corps pour le déplacer, la pointe de sa flèche pour changer sa vitesse."></canvas>
+    <p id="scNote" aria-live="polite" hidden></p>
   </main>
   <aside class="panel" aria-label="Panneau de lecture">
     <div id="lectures">
@@ -125,6 +133,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
         <div class="row" id="rHo" hidden><span class="lab">Écart &gt; 0,1 UA à</span><span class="val"><b id="mHo">—</b></span></div>
         <div class="row" id="rRo" hidden><span class="lab">Critère de Routh R</span><span class="val"><b id="mRo">—</b><i id="mRoI"></i></span></div>
         <div class="row" id="rQ" hidden><span class="lab">Plus grand / plus petit côté</span><span class="val"><b id="mQ">—</b></span></div>
+        <div class="row" id="rTe" hidden><span class="lab">Température</span><span class="val"><b id="mTe">—</b><i>°C</i></span></div>
         <div class="row"><span class="lab">Plus courte distance</span><span class="val"><b id="mD">—</b><i>UA</i></span></div>
         <div class="row"><span class="lab">Énergie cinétique</span><span class="val"><b id="mC">—</b></span></div>
         <div class="row"><span class="lab">Énergie potentielle</span><span class="val"><b id="mP">—</b></span></div>
@@ -154,11 +163,18 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
     </div>
     <div class="grp temps"><label class="gl" for="frise">Temps</label><input type="range" id="frise" min="0" max="1" step="0.005" value="0"><span class="rv" id="friseV">0</span></div>
     <div class="grp"><label class="gl" for="vit">Vitesse</label><input type="range" id="vit" min="-2" max="4" step="1" value="0"><span class="rv" id="vitV">×1</span></div>
-    <div class="grp" data-scenes="0 4"><span id="corps" class="grp" role="group" aria-label="Corps réglé"></span><label class="gl" for="masse">Masse</label><input type="range" id="masse" min="0.05" max="5" step="0.05" value="1"><span class="rv" id="masseV">1</span></div>
+    <div class="grp" data-scenes="0 6"><span id="corps" class="grp" role="group" aria-label="Corps réglé"></span><label class="gl" for="masse">Masse</label><input type="range" id="masse" min="0.05" max="5" step="0.05" value="1"><span class="rv" id="masseV">1</span></div>
     <div class="grp" data-scenes="1"><label class="gl" for="delta">Écart de départ</label><input type="range" id="delta" min="2" max="6" step="1" value="3"><span class="rv" id="deltaV">10⁻³</span></div>
-    <div class="grp" data-scenes="3"><label class="gl" for="mu">Masses B et C</label><input type="range" id="mu" min="-2.3" max="0" step="0.02" value="0"><span class="rv" id="muV">1</span><button class="btn" id="bPousse">Pousser A</button><button class="btn" id="bTourne" aria-pressed="false">Tourner avec eux</button></div>
-    <div class="grp" data-scenes="4" id="presets" role="group" aria-label="Situation de départ">
-      <button class="btn" data-p="huit">Huit</button><button class="btn" data-p="papillon">Papillon</button><button class="btn" data-p="pythagore">3-4-5</button><button class="btn" data-p="hierarchie">Binaire + 1</button><button class="btn" data-p="hasard">Au hasard</button>
+    <div class="grp" data-scenes="3"><label class="gl" for="mu">Masses B et C</label><input type="range" id="mu" min="-2.3" max="0" step="0.02" value="0"><span class="rv" id="muV">1</span></div>
+    <div class="grp" data-scenes="4" id="stables" role="group" aria-label="Système stable">
+      <button class="btn" data-p="kepler16">Deux soleils</button><button class="btn" data-p="hierarchie">Binaire + 1</button><button class="btn" data-p="double">Double double</button><button class="btn" data-p="troyens">Troyens</button><button class="btn" data-p="collier">Collier</button><button class="btn" data-p="famille">Cinq planètes</button><button class="btn" data-p="huit">Huit</button>
+    </div>
+    <div class="grp" data-scenes="4" role="group" aria-label="Contre-exemple"><span class="gl">Contre-exemple</span><button class="btn" data-p="tropPres">Trop près</button></div>
+    <div class="grp" data-scenes="3 4"><button class="btn" id="bPousse">Pousser A</button><button class="btn" id="bTourne" aria-pressed="false">Tourner avec eux</button></div>
+    <div class="grp" data-scenes="6" role="group" aria-label="Nombre d’étoiles"><span class="gl">Étoiles</span><button class="btn ico" data-n="e-" aria-label="Une étoile de moins">−</button><span class="rv nb" id="nE" aria-live="polite">2</span><button class="btn ico" data-n="e+" aria-label="Une étoile de plus">+</button></div>
+    <div class="grp" data-scenes="6" role="group" aria-label="Nombre de planètes"><span class="gl">Planètes</span><button class="btn ico" data-n="p-" aria-label="Une planète de moins">−</button><span class="rv nb" id="nP" aria-live="polite">2</span><button class="btn ico" data-n="p+" aria-label="Une planète de plus">+</button></div>
+    <div class="grp" data-scenes="6" id="presets" role="group" aria-label="Situation de départ">
+      <button class="btn" data-p="huit">Huit</button><button class="btn" data-p="papillon">Papillon</button><button class="btn" data-p="pythagore">3-4-5</button><button class="btn" data-p="hasard">Au hasard</button>
     </div>
     <div class="grp"><button class="btn" id="bVit" aria-pressed="false">Vitesses</button><button class="btn" id="bFor" aria-pressed="false">Forces</button><button class="btn" id="bTr" aria-pressed="false">Long sillage</button></div>
   </div>
@@ -168,69 +184,75 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 /* TROIS-CORPS-BEGIN */
 /* LABO — moteur « trois corps ». Gravitation newtonienne plane, sans adoucissement.
    Unités : masse du Soleil, unité astronomique, G = 1 ; l'unité de temps vaut donc un an / 2π.
-   État : Float64Array [x1,y1,x2,y2,x3,y3, vx1,vy1,vx2,vy2,vx3,vy3]. Intégrateur : Dormand-Prince 5(4) à pas adaptatif. */
+   Écrit pour trois corps, étendu à n corps (n = m.length).
+   État : Float64Array [x1,y1, …, xn,yn, vx1,vy1, …, vxn,vyn]. Intégrateur : Dormand-Prince 5(4) à pas adaptatif. */
 const TroisCorps = (() => {
   'use strict';
   const COLLISION = 1e-4, HUIT_T = 6.32591398;
   const PAIRES = [[0, 1], [0, 2], [1, 2]];
 
   function deriv(s, m, d) {
-    for (let i = 0; i < 6; i++) { d[i] = s[6 + i]; d[6 + i] = 0; }
-    for (let n = 0; n < 3; n++) {
-      const i = PAIRES[n][0], j = PAIRES[n][1];
+    const n = m.length, V = 2 * n;
+    for (let i = 0; i < V; i++) { d[i] = s[V + i]; d[V + i] = 0; }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
       const dx = s[2 * j] - s[2 * i], dy = s[2 * j + 1] - s[2 * i + 1];
       const r2 = dx * dx + dy * dy, k = 1 / (r2 * Math.sqrt(r2));
-      d[6 + 2 * i] += m[j] * k * dx; d[7 + 2 * i] += m[j] * k * dy;
-      d[6 + 2 * j] -= m[i] * k * dx; d[7 + 2 * j] -= m[i] * k * dy;
+      d[V + 2 * i] += m[j] * k * dx; d[V + 1 + 2 * i] += m[j] * k * dy;
+      d[V + 2 * j] -= m[i] * k * dx; d[V + 1 + 2 * j] -= m[i] * k * dy;
     }
     return d;
   }
   const dist = (s, i, j) => Math.hypot(s[2 * j] - s[2 * i], s[2 * j + 1] - s[2 * i + 1]);
-  const dmin = s => Math.min(dist(s, 0, 1), dist(s, 0, 2), dist(s, 1, 2));
+  function dmin(s) {
+    const n = s.length / 4; let r = Infinity;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) r = Math.min(r, dist(s, i, j));
+    return r;
+  }
 
   function energie(s, m) {
-    let c = 0, p = 0;
-    for (let i = 0; i < 3; i++) c += 0.5 * m[i] * (s[6 + 2 * i] ** 2 + s[7 + 2 * i] ** 2);
-    for (const [i, j] of PAIRES) p -= m[i] * m[j] / dist(s, i, j);
+    const n = m.length, V = 2 * n; let c = 0, p = 0;
+    for (let i = 0; i < n; i++) c += 0.5 * m[i] * (s[V + 2 * i] ** 2 + s[V + 1 + 2 * i] ** 2);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) p -= m[i] * m[j] / dist(s, i, j);
     return { c, p, t: c + p };
   }
   function moment(s, m) {
-    let L = 0;
-    for (let i = 0; i < 3; i++) L += m[i] * (s[2 * i] * s[7 + 2 * i] - s[2 * i + 1] * s[6 + 2 * i]);
+    const n = m.length, V = 2 * n; let L = 0;
+    for (let i = 0; i < n; i++) L += m[i] * (s[2 * i] * s[V + 1 + 2 * i] - s[2 * i + 1] * s[V + 2 * i]);
     return L;
   }
   function centre(s, m) {
-    const M = m[0] + m[1] + m[2], c = [0, 0, 0, 0];
-    for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) { c[k] += m[i] * s[2 * i + k] / M; c[2 + k] += m[i] * s[6 + 2 * i + k] / M; }
+    const n = m.length, V = 2 * n, M = m.reduce((a, b) => a + b, 0), c = [0, 0, 0, 0];
+    for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) { c[k] += m[i] * s[2 * i + k] / M; c[2 + k] += m[i] * s[V + 2 * i + k] / M; }
     return c;
   }
   /* ramène le centre de masse au repos, à l'origine */
   function recentre(s, m) {
-    const c = centre(s, m);
-    for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) { s[2 * i + k] -= c[k]; s[6 + 2 * i + k] -= c[2 + k]; }
+    const n = m.length, V = 2 * n, c = centre(s, m);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) { s[2 * i + k] -= c[k]; s[V + 2 * i + k] -= c[2 + k]; }
     return s;
   }
 
   const A = [[], [1 / 5], [3 / 40, 9 / 40], [44 / 45, -56 / 15, 32 / 9], [19372 / 6561, -25360 / 2187, 64448 / 6561, -212 / 729],
     [9017 / 3168, -355 / 33, 46732 / 5247, 49 / 176, -5103 / 18656], [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84]];
   const ER = [71 / 57600, 0, -71 / 16695, 71 / 1920, -17253 / 339200, 22 / 525, -1 / 40];
-  const K = Array.from({ length: 7 }, () => new Float64Array(12)), Y = new Float64Array(12);
+  /* tampons de calcul, un jeu par taille d'état */
+  const TAMPONS = {}, tampon = d => TAMPONS[d] || (TAMPONS[d] = { K: Array.from({ length: 7 }, () => new Float64Array(d)), Y: new Float64Array(d) });
 
   /* Avance `sys` ({ s, m, h }) de T. Renvoie { ok, t, raison } : arrêt propre si deux corps se touchent.
      Le pas initial vient de sys.h, gardé d'un appel à l'autre. */
   function avance(sys, T, tol = 1e-12, maxPas = 200000) {
-    const { s, m } = sys;
+    const { s, m } = sys, D = s.length, { K, Y } = tampon(D);
     let t = 0, h = sys.h || 1e-3, n = 0;
     while (t < T - 1e-14) {
       if (n++ > maxPas) return { ok: false, t, raison: 'calcul' };
       if (dmin(s) < COLLISION) return { ok: false, t, raison: 'collision' };
       const dernier = t + h >= T, hh = dernier ? T - t : h;
       for (let e = 0; e < 7; e++) {
-        for (let i = 0; i < 12; i++) { let v = s[i]; for (let j = 0; j < e; j++) v += hh * A[e][j] * K[j][i]; Y[i] = v; }
+        for (let i = 0; i < D; i++) { let v = s[i]; for (let j = 0; j < e; j++) v += hh * A[e][j] * K[j][i]; Y[i] = v; }
         deriv(Y, m, K[e]);
       }
       let err = 0;
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < D; i++) {
         let e = 0; for (let j = 0; j < 7; j++) e += ER[j] * K[j][i];
         err = Math.max(err, Math.abs(e * hh / (tol * (1 + Math.abs(s[i])))));
       }
@@ -273,28 +295,101 @@ const TroisCorps = (() => {
   /* Critère de Routh : le triangle de Lagrange est linéairement stable si R = (m1+m2+m3)² / (m1m2+m1m3+m2m3) > 27 */
   const routh = m => (m[0] + m[1] + m[2]) ** 2 / (m[0] * m[1] + m[0] * m[2] + m[1] * m[2]);
 
-  /* Corps qui s'échappe : énergie positive par rapport au centre de masse des deux autres, qui s'éloigne,
-     et loin de la paire (plus de 4 fois sa séparation). -1 sinon. */
+  /* Corps qui s'échappe : énergie positive par rapport au centre de masse des autres, dont il s'éloigne,
+     et loin d'eux (plus de 4 fois la séparation d'une paire ; au-delà de deux autres corps, plus de 8 fois
+     leur rayon quadratique moyen, soit la même distance pour une paire égale). À deux corps, le plus léger. -1 sinon. */
   function echappe(s, m) {
-    for (let i = 0; i < 3; i++) {
-      const j = (i + 1) % 3, k = (i + 2) % 3, M = m[j] + m[k];
-      const g = n => (m[j] * s[2 * j + n] + m[k] * s[2 * k + n]) / M, gv = n => (m[j] * s[6 + 2 * j + n] + m[k] * s[6 + 2 * k + n]) / M;
-      const x = s[2 * i] - g(0), y = s[2 * i + 1] - g(1), vx = s[6 + 2 * i] - gv(0), vy = s[7 + 2 * i] - gv(1), r = Math.hypot(x, y);
-      if (r > 4 * dist(s, j, k) && x * vx + y * vy > 0 && 0.5 * (vx * vx + vy * vy) - (M + m[i]) / r > 0) return i;
+    const n = m.length, V = 2 * n;
+    if (n === 2) {
+      const x = s[2] - s[0], y = s[3] - s[1], vx = s[6] - s[4], vy = s[7] - s[5];
+      return x * vx + y * vy > 0 && 0.5 * (vx * vx + vy * vy) - (m[0] + m[1]) / Math.hypot(x, y) > 0 ? (m[0] < m[1] ? 0 : 1) : -1;
+    }
+    for (let i = 0; i < n; i++) {
+      let M = 0; const g = [0, 0, 0, 0];
+      for (let j = 0; j < n; j++) if (j !== i) { M += m[j]; for (let c = 0; c < 2; c++) { g[c] += m[j] * s[2 * j + c]; g[2 + c] += m[j] * s[V + 2 * j + c]; } }
+      for (let c = 0; c < 4; c++) g[c] /= M;
+      const x = s[2 * i] - g[0], y = s[2 * i + 1] - g[1], vx = s[V + 2 * i] - g[2], vy = s[V + 1 + 2 * i] - g[3], r = Math.hypot(x, y);
+      if (!(x * vx + y * vy > 0)) continue;
+      let loin, pot = M / r;
+      if (n === 3) loin = 4 * dist(s, (i + 1) % 3, (i + 2) % 3);
+      else {
+        let q = 0; pot = 0;
+        for (let j = 0; j < n; j++) if (j !== i) { q += m[j] * ((s[2 * j] - g[0]) ** 2 + (s[2 * j + 1] - g[1]) ** 2); pot += m[j] / dist(s, i, j); }
+        loin = 8 * Math.sqrt(q / M);
+      }
+      if (r > loin && 0.5 * (vx * vx + vy * vy) - pot * (M + m[i]) / M > 0) return i;
     }
     return -1;
   }
   /* écart entre deux systèmes : plus grand déplacement d'un corps */
-  const ecart = (a, b) => Math.max(...[0, 1, 2].map(i => Math.hypot(a[2 * i] - b[2 * i], a[2 * i + 1] - b[2 * i + 1])));
+  function ecart(a, b) { let r = 0; for (let i = 0; i < a.length / 2; i += 2) r = Math.max(r, Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1])); return r; }
 
-  return { COLLISION, HUIT_T, PAIRES, deriv, dist, dmin, energie, moment, centre, recentre, avance, cree, huit, pythagore, lagrange, hierarchie, papillon, routh, echappe, ecart };
+  /* ---------- Systèmes emboîtés : étoiles et planètes ---------- */
+  /* Assemble des corps donnés par [masse, x, y, vx, vy] */
+  function assemble(c) {
+    const m = c.map(b => b[0]), sys = cree([...c.flatMap(b => [b[1], b[2]]), ...c.flatMap(b => [b[3], b[4]])], m);
+    recentre(sys.s, m); return sys;
+  }
+  /* paire (m1, m2) au périastre, demi-grand axe a, excentricité e, autour de (x, y) animé de (vx, vy) */
+  function paire(m1, m2, a, e = 0, x = 0, y = 0, vx = 0, vy = 0) {
+    const M = m1 + m2, r = a * (1 - e), v = Math.sqrt(M / a * (1 + e) / (1 - e));
+    return [[m1, x - r * m2 / M, y, vx, vy - v * m2 / M], [m2, x + r * m1 / M, y, vx, vy + v * m1 / M]];
+  }
+  /* corps de masse m sur un cercle de rayon r, à l'angle th, autour d'une masse M placée à l'origine */
+  function orbite(m, r, th, M) { const v = Math.sqrt((M + m) / r); return [m, r * Math.cos(th), r * Math.sin(th), -v * Math.sin(th), v * Math.cos(th)]; }
+  const PLANETE = 3e-5, OR = Math.PI * (3 - Math.sqrt(5));   // dix masses terrestres ; angle d'or, pour ne pas aligner les planètes
+  /* De 1 à 4 étoiles et de 0 à 5 planètes, emboîtées pour tenir : les planètes tournent autour de l'étoile seule
+     ou de la paire centrale, les étoiles 3 et 4 se tiennent loin de tout le reste. */
+  function compose(etoiles, planetes) {
+    const seule = etoiles === 1, M = seule ? 1 : 1.8, P = [], E = seule ? [[1, 0, 0, 0, 0]] : paire(1, 0.8, 0.3);
+    let ext = 0;
+    for (let k = 0; k < planetes; k++) { ext = seule ? 0.4 * 1.45 ** k : 0.95 * 1.3 ** k; P.push(orbite(PLANETE, ext, 0.6 + k * OR, M)); }
+    if (etoiles > 2) {
+      const d = Math.max(3, 4 * ext), m = etoiles === 3 ? 0.5 : 1.1, v = Math.sqrt((M + m) / d);
+      E.push(...(etoiles === 3 ? [[0.5, d, 0, 0, v]] : paire(0.6, 0.5, 0.3, 0, d, 0, 0, v)));
+    }
+    return assemble([...E, ...P]);
+  }
+  /* Kepler-16 (Doyle et coll., 2011) : une planète autour de deux étoiles. a : rayon de l'orbite de la planète. */
+  const kepler16 = (a = 0.7048) => assemble([...paire(0.6897, 0.20255, 0.22431, 0.15944), orbite(3.18e-4, a, Math.PI / 2, 0.89225)]);
+  /* étoile, géante à 1 UA, et deux petits corps à 8° et 12° des sommets L4 et L5 */
+  const troyens = () => { const d = Math.PI / 180; return assemble([[1, 0, 0, 0, 0], orbite(1e-3, 1, 0, 1), orbite(1e-6, 1, 68 * d, 1.001), orbite(1e-6, 1, -72 * d, 1.001)]); };
+  /* étoile et sept planètes égales en anneau (Maxwell) : tient si l'étoile domine assez */
+  function collier(n = 7, m = 1e-4) {
+    let S = 0; for (let k = 1; k < n; k++) S += 1 / Math.sin(Math.PI * k / n) / 4;
+    return assemble([[1, 0, 0, 0, 0], ...Array.from({ length: n }, (_, k) => { const c = orbite(0, 1, 2 * Math.PI * k / n, 1 + m * S); c[0] = m; return c; })]);
+  }
+
+  /* ---------- Trois soleils et une planète (prémisse du roman de Liu Cixin) ----------
+     Départ trouvé par recherche numérique : la planète suit A, puis B, puis C, avant une longue période sans maître. */
+  function soleils() {
+    const S = [[1.1, 2.78, -0.66, 0.26, 0.34], [0.95, -1.66, 1.97, -0.09, -0.26], [0.85, -1.23, -2.81, 0.23, -0.34]];
+    const o = orbite(0, 0.78, 2.16, 1.1); o[0] = 3e-6; for (let i = 1; i < 5; i++) o[i] += S[0][i];
+    return assemble([...S, o]);
+  }
+  /* Soleil suivi par la planète p (indice 3) : elle lui est liée, et les deux autres sont au moins 2,5 fois plus loin. -1 sinon. */
+  function hote(s, m, p = 3) {
+    const n = m.length, V = 2 * n, d = [0, 1, 2].map(i => dist(s, p, i)), h = d.indexOf(Math.min(...d)), autres = Math.min(...d.filter((_, i) => i !== h));
+    const v2 = (s[V + 2 * p] - s[V + 2 * h]) ** 2 + (s[V + 1 + 2 * p] - s[V + 1 + 2 * h]) ** 2;
+    return 0.5 * v2 < m[h] / d[h] && autres > 2.5 * d[h] ? h : -1;
+  }
+  /* Lumière reçue (1 = celle de la Terre), avec une luminosité en m^3,5, et température d'équilibre en °C :
+     255 K pour la Terre, donc sans effet de serre. */
+  const lumiere = (s, m, p = 3) => [0, 1, 2].reduce((a, i) => a + m[i] ** 3.5 / dist(s, p, i) ** 2, 0);
+  const temperature = (s, m, p = 3) => 255 * lumiere(s, m, p) ** 0.25 - 273;
+
+  return { COLLISION, HUIT_T, PAIRES, deriv, dist, dmin, energie, moment, centre, recentre, avance, cree, huit, pythagore, lagrange, hierarchie, papillon, routh, echappe, ecart, PLANETE, assemble, compose, kepler16, troyens, collier, soleils, hote, lumiere, temperature };
 })();
 /* TROIS-CORPS-END */
 </script>
 <script>
 'use strict';
 const T3 = TroisCorps, $ = s => document.querySelector(s);
-const COUL = ['#f0917f', '#74d3c4', '#b7a0f5'], NOM = ['A', 'B', 'C'];
+const COUL = ['#f0917f', '#74d3c4', '#b7a0f5', '#f0c987'], COULP = ['#8fb8ff', '#9bd88a', '#f29ac0', '#e8b06a', '#7fd6e8', '#d0c9b0', '#d3a2ff'];
+/* À partir de la scène V, un corps de moins de 0,02 masse solaire est une planète. */
+const TERRE = 3.003e-6, estP = i => scene >= 4 && sys.m[i] < 0.02;
+const rang = i => { let n = 0; for (let j = 0; j < i; j++) if (estP(j) === estP(i)) n++; return n; };
+const coul = i => (estP(i) ? COULP : COUL)[rang(i)], nom = i => estP(i) ? scene === 5 ? 'Planète' : 'P' + (rang(i) + 1) : 'ABCD'[rang(i)];
 const PAS = 0.005, TMAX = 300, CALME = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv = $('#cv'), cx = cv.getContext('2d'), gr = $('#graphe'), gx = gr.getContext('2d'), sceneEl = $('#scene');
 const nf = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace('.', ',').replace('-', '−');
@@ -306,7 +401,7 @@ let W = 600, H = 400, dpr = 1, scene = 0, preset = 'huit', sel = 0;
 let sys = T3.huit(), jum = null, hist = [], hjum = [], k = 0, acc = 0;   // hist[i] : état à t = i·PAS ; k : image montrée
 let fin = null, E0 = 0, playing = true, vit = 1, delta = 3, mu = 0, tourne = false, pousse = false;
 let vues = { v: false, f: false, l: false }, drag = null, zoomMain = false, horizon = null, horizonK = -1;
-let gestes = { edits: 0, presets: 0 }, modifie = false, qmax = 1, qmaxK = 0, escT = null;
+let gestes = { edits: 0, presets: 0 }, modifie = false, nE = 2, nP = 2, qmax = 1, qmaxK = 0, escT = null;
 const cam = { x: 0, y: 0, e: 1.6, init: false };
 const t = () => k * PAS, cur = () => hist[k];
 
@@ -342,42 +437,68 @@ function va(n) {
 /* copie modifiable de l'état montré : c'est de là que part un geste de l'utilisateur */
 const copie = () => ({ s: Float64Array.from(cur()), m: sys.m.slice(), h: 1e-3 });
 
+/* autant d'étoiles et de planètes que demandé, posées et lancées au hasard */
 function hasard() {
-  const p = [], m = [];
-  for (let i = 0; i < 3; i++) { const a = Math.PI * 2 * (i / 3 + (Math.random() - 0.5) * 0.2), r = 0.7 + Math.random() * 0.7; p.push(r * Math.cos(a), r * Math.sin(a)); m.push(Math.round((0.5 + Math.random() * 1.5) * 20) / 20); }
-  for (let i = 0; i < 6; i++) p.push((Math.random() - 0.5) * 1.1);
+  const p = [], m = [], n = nE + nP;
+  for (let i = 0; i < n; i++) { const a = Math.PI * 2 * (i / n + (Math.random() - 0.5) * 0.6 / n), r = 0.7 + Math.random() * 0.7; p.push(r * Math.cos(a), r * Math.sin(a)); m.push(i < nE ? Math.round((0.5 + Math.random() * 1.5) * 20) / 20 : 10 ** (-5 + Math.random() * 2)); }
+  for (let i = 0; i < 2 * n; i++) p.push((Math.random() - 0.5) * 1.1);
   return T3.cree(p, m);
 }
-const DEPARTS = { huit: T3.huit, papillon: T3.papillon, pythagore: T3.pythagore, hierarchie: T3.hierarchie, hasard, triangle: () => T3.lagrange([1, 10 ** mu, 10 ** mu]) };
-const SCENES = ['huit', 'pythagore', 'pythagore', 'triangle', 'hierarchie'];
+const DEPARTS = { huit: T3.huit, papillon: T3.papillon, pythagore: T3.pythagore, hierarchie: T3.hierarchie, hasard, triangle: () => T3.lagrange([1, 10 ** mu, 10 ** mu]),
+  soleils: T3.soleils, compo: () => T3.compose(nE, nP), kepler16: () => T3.kepler16(), tropPres: () => T3.kepler16(0.45), double: () => T3.compose(4, 0), troyens: T3.troyens, collier: () => T3.collier(), famille: () => T3.compose(1, 5) };
+const SCENES = ['huit', 'pythagore', 'pythagore', 'triangle', 'kepler16', 'soleils', 'compo'];
+const TOURNANTS = ['troyens', 'collier'];   // systèmes de la scène V qui se lisent mieux dans le repère tournant
+const NOTES = {
+  kepler16: 'Kepler-16, découvert en 2011 : une planète (P1) fait le tour de deux étoiles en 229 jours. Assez loin d’elles, elle les sent presque comme une seule masse.',
+  hierarchie: 'Une paire serrée et une étoile lointaine. Beaucoup d’étoiles triples sont bâties ainsi.',
+  double: 'Deux paires serrées qui tournent l’une autour de l’autre. Epsilon de la Lyre a cette forme, à une échelle bien plus grande.',
+  troyens: 'Une géante (P1) et deux petits corps, 60° devant et 60° derrière elle. Dans le repère tournant, chacun oscille autour de son sommet.',
+  collier: 'Sept planètes égales sur un même cercle. L’étoile domine : chaque planète pèse un dix-millième de sa masse. Cent fois plus lourdes, une petite poussée suffirait à défaire l’anneau.',
+  famille: 'Une étoile et cinq planètes de dix masses terrestres. Leurs orbites sont assez écartées pour qu’elles se gênent peu.',
+  huit: 'Trois masses égales sans hiérarchie. Cette exception tient, même un peu poussée.',
+  tropPres: 'Les étoiles de Kepler-16, avec la planète à 0,45 UA au lieu de 0,70. Regarde combien de tours elle fait.'
+};
 
 function depart(p, garde) {
   preset = p; pousse = false; modifie = false;
+  if (scene === 6 && ['huit', 'papillon', 'pythagore'].includes(p)) { nE = 3; nP = 0; }
+  if (scene === 4) { if (!TOURNANTS.includes(p)) tourne = false; $('#bTourne').hidden = !TOURNANTS.includes(p); $('#scNote').textContent = NOTES[p]; }
+  sel = 0;
   if (window.Fiche) Fiche.relance();
   lance(DEPARTS[p](), garde);
-  document.querySelectorAll('#presets .btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
 }
 function goScene(n) {
   if (!SCENES[n]) return;
-  scene = n; delta = 3; mu = 0; tourne = false; sel = 0; vues = { v: n === 4, f: false, l: n === 0 };
-  regleVit([0, 2, 1, 0, 0][n]); playing = true;
+  scene = n; delta = 3; mu = 0; tourne = false; sel = 0; nE = nP = 2; vues = { v: n === 6, f: false, l: n === 0 || n === 4 };
+  regleVit([0, 2, 1, 0, 0, 1, 0][n]); playing = true;
+  $('#bTourne').hidden = false; $('#scNote').hidden = n !== 4; $('#rTe').hidden = n !== 5;
+  $('#bPousse').textContent = n === 3 ? 'Pousser A' : 'Pousser'; $('#bFor').textContent = n < 4 ? 'Forces' : 'Accélérations';
   depart(SCENES[n]);
   document.querySelectorAll('#stepper .seg').forEach(b => { if (+b.dataset.a === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('[data-scenes]').forEach(g => { g.hidden = !g.dataset.scenes.split(' ').includes(String(n)); });
   $('#rEc').hidden = $('#rHo').hidden = n !== 1; $('#rRo').hidden = $('#rQ').hidden = n !== 3;
-  $('#gTitre').textContent = n === 1 ? 'Écart des jumeaux (échelle log)' : 'Distances entre les corps';
-  $('#gNote').textContent = n === 1 ? 'Une graduation vaut un facteur 100. Pointillé : 0,1 UA.' : 'AB, AC et BC sur les dernières 20 unités de temps.';
+  $('#gTitre').textContent = n === 1 ? 'Écart des jumeaux (échelle log)' : n < 4 ? 'Distances entre les corps' : n === 5 ? 'Température de la planète (°C)' : 'Distances au centre de masse';
+  $('#gNote').textContent = n === 1 ? 'Une graduation vaut un facteur 100. Pointillé : 0,1 UA.' : n < 4 ? 'AB, AC et BC sur les dernières 20 unités de temps.' : n === 5 ? 'Bandes : ères régulières, à la couleur du soleil suivi. Pointillés : 0 et 100 °C. Sans effet de serre.' : 'Une ligne par corps, à sa couleur, sur les dernières 20 unités de temps.';
   sync();
   if (window.Fiche) Fiche.montre(n);
 }
 window.allerScene = n => goScene(n);
 window.etat3 = () => ({ scene, t: t(), m: sys.m.slice(), delta, horizon: horizon !== null && k >= horizonK ? horizon : null, vit, preset, tourne, pousse, qmax,
-  routh: T3.routh(sys.m), esc: cur() ? T3.echappe(cur(), sys.m) : -1, escT, fin, vues: { ...vues }, edits: gestes.edits, presets: gestes.presets, modifie, sel, playing, s: cur() });
+  nE, nP, suivi: scene === 5 && cur() ? T3.hote(cur(), sys.m) : -1, temp: scene === 5 && cur() ? T3.temperature(cur(), sys.m) : null, routh: sys.m.length === 3 ? T3.routh(sys.m) : null, esc: cur() ? T3.echappe(cur(), sys.m) : -1, escT, fin, vues: { ...vues }, edits: gestes.edits, presets: gestes.presets, modifie, sel, playing, s: cur() });
 
 /* ---------- réglages ---------- */
 function regleVit(e) { vit = 2 ** e; $('#vit').value = e; $('#vitV').textContent = '×' + (vit < 1 ? nf(vit, 2) : vit); }
+let corpsVus = '';
+/* un bouton par corps, refait quand la composition change ; le curseur de masse est logarithmique pour une planète */
 function syncMasse() {
-  $('#masse').value = sys.m[sel]; $('#masseV').textContent = nf(sys.m[sel], 2);
+  const noms = sys.m.map((_, i) => nom(i)), P = estP(sel), m = sys.m[sel], c = $('#masse');
+  if (corpsVus !== noms.join()) {
+    corpsVus = noms.join();
+    $('#corps').replaceChildren(...noms.map((x, i) => { const b = document.createElement('button'); b.className = 'btn ico'; b.innerHTML = `<span class="pt" style="background:${coul(i)}"></span>${x}`; b.addEventListener('click', () => { sel = i; syncMasse(); }); return b; }));
+  }
+  c.min = P ? -6 : 0.05; c.max = P ? -2 : 5; c.step = P ? 0.02 : 0.05; c.value = P ? Math.log10(m) : m;
+  $('#masseV').textContent = P ? nf(m / TERRE, m < 10 * TERRE ? 1 : 0) + (m < 2 * TERRE ? ' Terre' : ' Terres') : nf(m, 2);
   document.querySelectorAll('#corps .btn').forEach((b, i) => b.setAttribute('aria-pressed', String(i === sel)));
 }
 function sync() {
@@ -387,24 +508,32 @@ function sync() {
   $('#mu').value = mu; $('#muV').textContent = nf(10 ** mu, 3);
   $('#bTourne').setAttribute('aria-pressed', String(tourne));
   for (const [id, c] of [['#bVit', 'v'], ['#bFor', 'f'], ['#bTr', 'l']]) $(id).setAttribute('aria-pressed', String(vues[c]));
+  $('#nE').textContent = nE; $('#nP').textContent = nP;
+  document.querySelectorAll('[data-n]').forEach(b => { b.disabled = !permis(...vise(b)); });
   syncMasse();
 }
-NOM.forEach((n, i) => { const b = document.createElement('button'); b.className = 'btn ico'; b.innerHTML = `<span class="pt" style="background:${COUL[i]}"></span>${n}`; b.addEventListener('click', () => { sel = i; syncMasse(); }); $('#corps').append(b); });
+/* le nombre de corps : de 1 à 4 étoiles, de 0 à 5 planètes, et toujours au moins deux corps */
+const permis = (e, q) => e >= 1 && e <= 4 && q >= 0 && q <= 5 && e + q >= 2;
+const vise = b => { const d = b.dataset.n[1] === '+' ? 1 : -1; return b.dataset.n[0] === 'e' ? [nE + d, nP] : [nE, nP + d]; };
+document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { const [e, q] = vise(b); if (!permis(e, q)) return; nE = e; nP = q; playing = true; depart('compo'); sync(); }));
 $('#vit').addEventListener('input', e => regleVit(+e.target.value));
-$('#masse').addEventListener('input', e => { const c = copie(); c.m[sel] = +e.target.value; gestes.edits++; modifie = true; lance(c, true); });
+$('#masse').addEventListener('input', e => { const c = copie(); c.m[sel] = estP(sel) ? 10 ** e.target.value : +e.target.value; gestes.edits++; modifie = true; lance(c, true); });
 $('#delta').addEventListener('input', e => { delta = +e.target.value; depart('pythagore', true); sync(); });
 $('#mu').addEventListener('input', e => { mu = +e.target.value; pousse = false; lance(DEPARTS.triangle(), true); sync(); });
-$('#bPousse').addEventListener('click', () => { const c = copie(); c.s[0] += 0.005; pousse = true; gestes.edits++; lance(c, true); });
+$('#bPousse').addEventListener('click', () => { const c = copie(), n = c.m.length;
+  if (scene === 3) c.s[0] += 0.005;
+  else { let d = Infinity; for (let j = 0; j < n - 1; j++) d = Math.min(d, T3.dist(c.s, n - 1, j)); c.s[2 * n - 2] += 0.01 * d; }   // dernier corps, de 1 % de la distance à son voisin
+  pousse = true; gestes.edits++; lance(c, true); });
 $('#bTourne').addEventListener('click', () => { tourne = !tourne; sync(); });
 $('#bVit').addEventListener('click', () => { vues.v = !vues.v; sync(); });
 $('#bFor').addEventListener('click', () => { vues.f = !vues.f; sync(); });
 $('#bTr').addEventListener('click', () => { vues.l = !vues.l; sync(); });
 const jouer = () => { playing = !playing; sync(); }, pasTemps = s => { playing = false; va(k + s * 20); sync(); };
-function reinit() { if (scene === 4 && preset !== 'hasard') depart(preset); else goScene(scene); }
+function reinit() { if (scene >= 4 && preset !== 'hasard') depart(preset); else goScene(scene); }
 $('#bPlay').addEventListener('click', jouer); $('#bBack').addEventListener('click', () => pasTemps(-1)); $('#bFwd').addEventListener('click', () => pasTemps(1));
 $('#bReset').addEventListener('click', reinit);
 $('#frise').addEventListener('input', e => { playing = false; va(Math.round(+e.target.value / PAS)); sync(); });
-document.querySelectorAll('#presets .btn').forEach(b => b.addEventListener('click', () => { gestes.presets++; playing = true; depart(b.dataset.p); sync(); }));
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { gestes.presets++; playing = true; depart(b.dataset.p); sync(); }));
 document.querySelectorAll('#stepper .seg').forEach(b => b.addEventListener('click', e => { goScene(+b.dataset.a); e.currentTarget.blur(); }));
 addEventListener('keydown', e => {
   const x = e.target; if (x.closest('input:not([type=range]),textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -417,10 +546,11 @@ addEventListener('keydown', e => {
 
 /* ---------- repère et caméra ---------- */
 const angle = s => Math.atan2(s[3] - s[1], s[2] - s[0]);
+const tournant = () => tourne && (scene === 3 || scene === 4);
 /* coordonnées physiques → repère montré (tournant ou non) */
 function repere(s, i) {
   const x = s[2 * i], y = s[2 * i + 1];
-  if (!(tourne && scene === 3)) return [x, y];
+  if (!tournant()) return [x, y];
   const a = angle(s) - angle(hist[0]), c = Math.cos(a), d = Math.sin(a);
   return [c * x + d * y, -d * x + c * y];
 }
@@ -429,17 +559,17 @@ const ecran = ([x, y]) => [W / 2 + (x - cam.x) * ech(), H / 2 - (y - cam.y) * ec
 const monde = p => [cam.x + (p.x - W / 2) / ech(), cam.y - (p.y - H / 2) / ech()];
 function camera(dt) {
   if (zoomMain || drag) return;
-  let r = scene === 0 ? 1.25 : 1.2;
+  let r = scene === 0 ? 1.25 : scene < 4 ? 1.2 : 0.3;
   const n = Math.min(k, 800);
-  for (let j = 0; j <= n; j += 20) { const s = hist[k - j]; for (let i = 0; i < 3; i++) r = Math.max(r, Math.hypot(s[2 * i], s[2 * i + 1])); }
+  for (let j = 0; j <= n; j += 20) { const s = hist[k - j]; for (let i = 0; i < sys.m.length; i++) { const d = Math.hypot(s[2 * i], s[2 * i + 1]); r = Math.max(r, scene === 5 && estP(i) ? Math.min(d, 9) : d); } }
   r *= 1.18;
   if (!cam.init) { cam.x = cam.y = 0; cam.e = r; cam.init = true; return; }
   const f = 1 - Math.exp(-dt * 1.6); cam.e += (r - cam.e) * f; cam.x *= 1 - f; cam.y *= 1 - f;
 }
 
 /* ---------- dessin ---------- */
-const rayon = m => Math.max(4, 7.5 * Math.cbrt(m));
-const FLECHE_V = 0.42;
+const rayon = i => estP(i) ? 3 + 0.5 * Math.max(0, Math.log10(sys.m[i]) + 6) : Math.max(4, 7.5 * Math.cbrt(sys.m[i]));
+const flecheV = () => scene === 6 ? 0.2 : 0.42;   // longueur d'une flèche, en UA par unité de vitesse
 function fleche(a, b, coul, ep = 1.6) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 5) return;
   const u = (b[0] - a[0]) / L, v = (b[1] - a[1]) / L;
@@ -449,7 +579,7 @@ function fleche(a, b, coul, ep = 1.6) {
 }
 function sillage(h, i, coul, force) {
   const n = Math.min(k, vues.l ? 4000 : 900), M = 16; cx.lineWidth = 1.5; cx.strokeStyle = coul; cx.lineJoin = 'round';
-  const pasI = n > 2000 ? 2 : 1;
+  const pasI = n <= 2000 ? 1 : sys.m.length > 3 ? 4 : 2;
   for (let b = 0; b < M; b++) {
     const a0 = Math.floor(n * b / M), a1 = Math.floor(n * (b + 1) / M); if (a1 <= a0) continue;
     cx.globalAlpha = force * (1 - b / M) ** 1.4; cx.beginPath();
@@ -459,38 +589,62 @@ function sillage(h, i, coul, force) {
   cx.globalAlpha = 1;
 }
 /* en repère tournant, les flèches tourneraient faux : on ne les montre pas */
-const flechesOk = () => !(tourne && scene === 3);
-const montreV = i => flechesOk() && (vues.v || (!playing && i === sel && (scene === 4 || scene === 0)));
-function pointe(i) { const s = cur(), z = ech(), p = ecran(repere(s, i)); return [p[0] + s[6 + 2 * i] * FLECHE_V * z, p[1] - s[7 + 2 * i] * FLECHE_V * z]; }
-function forces(s) { const d = new Float64Array(12); T3.deriv(s, sys.m, d); return d; }
+const flechesOk = () => !tournant();
+const montreV = i => flechesOk() && (vues.v || (!playing && i === sel && (scene === 6 || scene === 0)));
+function pointe(i) { const s = cur(), V = s.length / 2, z = ech(), p = ecran(repere(s, i)); return [p[0] + s[V + 2 * i] * flecheV() * z, p[1] - s[V + 1 + 2 * i] * flecheV() * z]; }
+function forces(s) { const d = new Float64Array(s.length); T3.deriv(s, sys.m, d); return d; }
 
 function dessine() {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#0a0d12'; cx.fillRect(0, 0, W, H);
-  const s = cur(), z = ech();
+  const s = cur(), z = ech(), n = sys.m.length, V = 2 * n;
   /* centre de masse */
   const c = ecran([0, 0]); cx.strokeStyle = '#3a4656'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(c[0] - 5, c[1]); cx.lineTo(c[0] + 5, c[1]); cx.moveTo(c[0], c[1] - 5); cx.lineTo(c[0], c[1] + 5); cx.stroke();
   if (scene === 3) { cx.strokeStyle = '#2a3442'; cx.beginPath(); for (let i = 0; i < 4; i++) { const p = ecran(repere(s, i % 3)); i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); } cx.stroke(); }
-  if (jum) for (let i = 0; i < 3; i++) sillage(hjum, i, COUL[i], 0.3);
-  for (let i = 0; i < 3; i++) sillage(hist, i, COUL[i], 0.85);
-  if (jum) for (let i = 0; i < 3; i++) { const p = ecran(repere(hjum[k], i)); cx.strokeStyle = COUL[i]; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(p[0], p[1], rayon(sys.m[i]) + 4, 0, 7); cx.stroke(); }
-  if (vues.f && flechesOk()) { const d = forces(s); for (let i = 0; i < 3; i++) { const fx = d[6 + 2 * i] * sys.m[i], fy = d[7 + 2 * i] * sys.m[i], F = Math.hypot(fx, fy), L = 90 * F / (F + 2), p = ecran(repere(s, i)); fleche(p, [p[0] + fx / F * L, p[1] - fy / F * L], '#ffd166'); } }
+  if (jum) for (let i = 0; i < n; i++) sillage(hjum, i, coul(i), 0.3);
+  for (let i = 0; i < n; i++) sillage(hist, i, coul(i), 0.85);
+  if (jum) for (let i = 0; i < n; i++) { const p = ecran(repere(hjum[k], i)); cx.strokeStyle = coul(i); cx.lineWidth = 1.5; cx.beginPath(); cx.arc(p[0], p[1], rayon(i) + 4, 0, 7); cx.stroke(); }
+  if (vues.f && flechesOk()) { const d = forces(s); for (let i = 0; i < n; i++) { const g = scene < 4 ? sys.m[i] : 1, fx = d[V + 2 * i] * g, fy = d[V + 1 + 2 * i] * g, F = Math.hypot(fx, fy), L = 90 * F / (F + 2), p = ecran(repere(s, i)); fleche(p, [p[0] + fx / F * L, p[1] - fy / F * L], '#ffd166'); } }
   const esc = T3.echappe(s, sys.m);
-  for (let i = 0; i < 3; i++) {
-    const p = ecran(repere(s, i)), r = rayon(sys.m[i]);
+  for (let i = 0; i < n; i++) {
+    const p = ecran(repere(s, i)), r = rayon(i);
     if (montreV(i)) fleche(p, pointe(i), '#e8e4dc', 1.3);
-    const g = cx.createRadialGradient(p[0], p[1], r * 0.4, p[0], p[1], r * 2.6); g.addColorStop(0, COUL[i] + '66'); g.addColorStop(1, COUL[i] + '00');
-    cx.fillStyle = g; cx.beginPath(); cx.arc(p[0], p[1], r * 2.6, 0, 7); cx.fill();
-    cx.fillStyle = COUL[i]; cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); cx.fill();
+    if (!estP(i)) {
+      const g = cx.createRadialGradient(p[0], p[1], r * 0.4, p[0], p[1], r * 2.6); g.addColorStop(0, coul(i) + '66'); g.addColorStop(1, coul(i) + '00');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(p[0], p[1], r * 2.6, 0, 7); cx.fill();
+    }
+    cx.fillStyle = coul(i); cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); cx.fill();
     cx.font = '500 12px "IBM Plex Mono",monospace'; cx.fillStyle = '#e8e4dc'; cx.textAlign = 'left';
-    cx.fillText(NOM[i] + (esc === i ? ' · s’échappe' : ''), p[0] + r + 6, p[1] - r - 3);
+    cx.fillText(nom(i) + (esc === i ? ' · s’échappe' : ''), p[0] + r + 6, p[1] - r - 3);
   }
   /* échelle et temps */
-  const unites = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100], u = unites.filter(x => x * z < 150).pop() || 0.1;
+  const unites = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100], u = unites.filter(x => x * z < (scene === 5 ? Math.min(150, W * 0.48 - 60) : 150)).pop() || 0.1;
   cx.strokeStyle = '#8a93a0'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(20, H - 22); cx.lineTo(20 + u * z, H - 22); cx.moveTo(20, H - 26); cx.lineTo(20, H - 18); cx.moveTo(20 + u * z, H - 26); cx.lineTo(20 + u * z, H - 18); cx.stroke();
   cx.fillStyle = '#8a93a0'; cx.font = '400 11px "IBM Plex Mono",monospace'; cx.fillText(String(u).replace('.', ',') + ' UA', 20, H - 32);
   cx.fillText('t = ' + nf(t(), 1), 20, 26);
-  if (tourne && scene === 3) cx.fillText('repère tournant', 20, 44);
+  if (tournant()) cx.fillText('repère tournant', 20, 44);
   if (jum) cx.fillText('anneaux : le jumeau', 20, 44);
+  if (scene === 5) ciel(s);
+}
+
+/* scène VI : l'ère en cours et le ciel vu de la planète, déroulé sur 360° ; la taille des soleils suit leur distance */
+function ciel(s) {
+  const h = T3.hote(s, sys.m), F = T3.lumiere(s, sys.m), jour = Math.min(1, Math.sqrt(F) / 1.6), mix = (a, b) => Math.round(a + (b - a) * jour);
+  cx.textAlign = 'left'; cx.font = '500 13px "IBM Plex Mono",monospace'; cx.fillStyle = h < 0 ? '#e8e4dc' : coul(h);
+  const loin = Math.hypot(s[6], s[7]) > 10 && s[6] * s[14] + s[7] * s[15] > 0;   // au-delà de 10 UA et en fuite
+  cx.fillText(loin ? 'planète perdue dans le froid' : h < 0 ? 'ère chaotique' : 'ère régulière · autour de ' + nom(h), 20, 48);
+  cx.fillStyle = '#e8e4dc'; cx.fillText(nf(T3.temperature(s, sys.m), 0) + ' °C', 20, 68);
+  const w = Math.min(330, W * 0.52), hh = 74, x0 = W - w - 18, y0 = H - hh - 18;
+  cx.fillStyle = '#8a93a0'; cx.font = '400 11px "IBM Plex Mono",monospace'; cx.fillText('Le ciel vu de la planète', x0, y0 - 8);
+  cx.save(); cx.beginPath(); cx.rect(x0, y0, w, hh); cx.clip();
+  cx.fillStyle = `rgb(${mix(14, 92)},${mix(18, 134)},${mix(28, 176)})`; cx.fillRect(x0, y0, w, hh);
+  const S = [0, 1, 2].map(i => ({ i, d: T3.dist(s, 3, i), a: Math.atan2(s[2 * i + 1] - s[7], s[2 * i] - s[6]) })).sort((a, b) => b.d - a.d);
+  for (const { i, d, a } of S) for (const tour of [-1, 0, 1]) {
+    const x = x0 + (0.5 - a / 2 / Math.PI + tour) * w, y = y0 + hh / 2, R = Math.min(60, Math.max(1.3, 9 * sys.m[i] ** 0.8 / d));
+    if (x < x0 - 3 * R || x > x0 + w + 3 * R) continue;
+    const g = cx.createRadialGradient(x, y, R * 0.6, x, y, R * 2.4); g.addColorStop(0, coul(i) + 'aa'); g.addColorStop(1, coul(i) + '00');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, R * 2.4, 0, 7); cx.fill(); cx.fillStyle = coul(i); cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
+  }
+  cx.restore(); cx.strokeStyle = '#3a4656'; cx.lineWidth = 1; cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, hh - 1);
 }
 
 /* ---------- graphe et lectures ---------- */
@@ -507,6 +661,18 @@ function graphe() {
     gx.strokeStyle = encre; gx.setLineDash([3, 3]); gx.beginPath(); gx.moveTo(X0, Y(-1)); gx.lineTo(X1, Y(-1)); gx.stroke(); gx.setLineDash([]);
     const pts = [], q = Math.max(1, Math.ceil(k / 400)); for (let i = 0; i <= k; i += q) pts.push([X(i * PAS), Y(Math.log10(Math.max(1e-7, T3.ecart(hist[i], hjum[i]))))]);
     ligne(pts, fort); gx.textAlign = 'right'; gx.fillText(nf(tm, 0), X1, h - 3); gx.textAlign = 'left'; gx.fillText('0', X0, h - 3);
+  } else if (scene === 5) {
+    const lo = -160, hi = 260, tm = Math.max(20, t()), X = v => X0 + v / tm * (X1 - X0), Y = v => Y1 - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (Y1 - Y0), q = Math.max(1, Math.ceil(k / 500)), pts = [];
+    for (let i = 0; i <= k; i += q) { const h = T3.hote(hist[i], sys.m); if (h >= 0) { gx.fillStyle = coul(h) + '55'; gx.fillRect(X(i * PAS), Y0, X(q * PAS) - X0 + 0.5, Y1 - Y0); } pts.push([X(i * PAS), Y(T3.temperature(hist[i], sys.m))]); }
+    gx.fillStyle = encre; gx.strokeStyle = encre; gx.setLineDash([3, 3]);
+    for (const v of [0, 100]) { gx.beginPath(); gx.moveTo(X0, Y(v)); gx.lineTo(X1, Y(v)); gx.stroke(); gx.textAlign = 'right'; gx.fillText(String(v), X0 - 4, Y(v) + 3); } gx.setLineDash([]);
+    ligne(pts, fort); gx.textAlign = 'right'; gx.fillText('t = ' + nf(tm, 0), X1, h - 3); gx.textAlign = 'left'; gx.fillText('0', X0, h - 3);
+  } else if (scene >= 4) {
+    const n = Math.min(k, 4000), q = Math.max(1, Math.ceil(n / 300)), i0 = k - n; let mx = 0.1;
+    const S = sys.m.map((_, c) => { const l = []; for (let i = i0; i <= k; i += q) { const d = Math.hypot(hist[i][2 * c], hist[i][2 * c + 1]); mx = Math.max(mx, d); l.push([i, d]); } return l; });
+    const X = i => X0 + (i - i0) / Math.max(400, n) * (X1 - X0), Y = v => Y1 - v / mx / 1.05 * (Y1 - Y0);
+    for (const v of [0, mx / 2, mx]) { gx.strokeStyle = filet; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(X0, Y(v)); gx.lineTo(X1, Y(v)); gx.stroke(); gx.textAlign = 'right'; gx.fillText(nf(v, mx < 3 ? 2 : 1), X0 - 4, Y(v) + 3); }
+    S.forEach((l, c) => ligne(l.map(([i, d]) => [X(i), Y(d)]), coul(c)));
   } else {
     const n = Math.min(k, 4000), q = Math.max(1, Math.ceil(n / 300)), i0 = k - n; let mx = 0.5;
     const S = T3.PAIRES.map(([a, c]) => { const l = []; for (let i = i0; i <= k; i += q) { const d = T3.dist(hist[i], a, c); mx = Math.max(mx, d); l.push([i, d]); } return l; });
@@ -524,10 +690,11 @@ function lectures(now) {
   $('#mD').textContent = nf(T3.dmin(s), 3); $('#mC').textContent = nf(e.c, 3); $('#mP').textContent = nf(e.p, 3); $('#mE').textContent = nf(e.t, 3); $('#mL').textContent = nf(Lz, 3);
   $('#mDr').textContent = sci(Math.abs((e.t - E0) / E0));
   if (jum) { $('#mEc').textContent = sci(T3.ecart(s, hjum[k])); $('#mHo').textContent = horizon !== null && k >= horizonK ? 't = ' + nf(horizon, 1) : 'pas encore'; }
+  if (scene === 5) $('#mTe').textContent = nf(T3.temperature(s, sys.m), 0);
   if (scene === 3) { const R = T3.routh(sys.m), d = T3.PAIRES.map(([a, b]) => T3.dist(s, a, b)); $('#mRo').textContent = nf(R, 1); $('#mRoI').textContent = R > 27 ? '> 27 : stable' : '< 27 : instable'; $('#mQ').textContent = nf(Math.max(...d) / Math.min(...d), 2); }
   const auBout = fin && k === hist.length - 1, x = T3.echappe(s, sys.m);
   $('#etatNote').textContent = auBout ? (fin === 'collision' ? 'Deux corps se touchent (moins de 0,0001 UA) : le calcul s’arrête là. Recule, déplace un corps ou réinitialise.' : fin === 'limite' ? 'Fin de l’historique (300 unités de temps). Réinitialise pour repartir.' : 'Le passage est trop serré pour continuer le calcul.')
-    : x >= 0 ? `${NOM[x]} a assez d’énergie pour ne plus revenir ; les deux autres restent ensemble.` : '';
+    : x >= 0 ? `${nom(x)} a assez d’énergie pour ne plus revenir${sys.m.length === 3 ? ' ; les deux autres restent ensemble' : ''}.` : '';
   const tot = Math.max(10, (hist.length - 1) * PAS); $('#frise').max = tot; if (document.activeElement !== $('#frise') || playing) $('#frise').value = t(); $('#friseV').textContent = nf(t(), 1);
   graphe();
 }
@@ -535,8 +702,8 @@ function lectures(now) {
 /* ---------- gestes ---------- */
 const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 function touche(p) {
-  if (flechesOk()) for (let i = 0; i < 3; i++) if (montreV(i)) { const q = pointe(i); if (Math.hypot(q[0] - p.x, q[1] - p.y) < 13) return { i, v: true }; }
-  let best = null, bd = 24; for (let i = 0; i < 3; i++) { const q = ecran(repere(cur(), i)), d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; best = { i, v: false }; } }
+  if (flechesOk()) for (let i = 0; i < sys.m.length; i++) if (montreV(i)) { const q = pointe(i); if (Math.hypot(q[0] - p.x, q[1] - p.y) < 13) return { i, v: true }; }
+  let best = null, bd = 24; for (let i = 0; i < sys.m.length; i++) { const q = ecran(repere(cur(), i)), d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; best = { i, v: false }; } }
   return best;
 }
 cv.addEventListener('pointerdown', e => {
@@ -548,11 +715,11 @@ cv.addEventListener('pointermove', e => {
   const p = pos(e);
   if (!drag) { const h = flechesOk() && touche(p); cv.classList.toggle('grab', !!h); return; }
   if (!drag.bouge && Math.hypot(p.x - drag.p0.x, p.y - drag.p0.y) < 4) return;
-  drag.bouge = true; const w = monde(p), { c, i } = drag;
-  if (drag.v) { c.s[6 + 2 * i] = (w[0] - c.s[2 * i]) / FLECHE_V; c.s[7 + 2 * i] = (w[1] - c.s[2 * i + 1]) / FLECHE_V; }
+  drag.bouge = true; const w = monde(p), { c, i } = drag, n = c.m.length, V = 2 * n;
+  if (drag.v) { c.s[V + 2 * i] = (w[0] - c.s[2 * i]) / flecheV(); c.s[V + 1 + 2 * i] = (w[1] - c.s[2 * i + 1]) / flecheV(); }
   else {
     /* jamais sur un autre corps : on garde au moins 0,05 UA */
-    let ok = true; for (let j = 0; j < 3; j++) if (j !== i && Math.hypot(w[0] - c.s[2 * j], w[1] - c.s[2 * j + 1]) < 0.05) ok = false;
+    let ok = true; for (let j = 0; j < n; j++) if (j !== i && Math.hypot(w[0] - c.s[2 * j], w[1] - c.s[2 * j + 1]) < 0.05) ok = false;
     if (ok) { c.s[2 * i] = w[0]; c.s[2 * i + 1] = w[1]; }
   }
   hist = [Float64Array.from(c.s)]; hjum = jum ? [Float64Array.from(c.s)] : []; k = 0;
@@ -566,7 +733,7 @@ function lache() {
   playing = d.jouait; sync();
 }
 cv.addEventListener('pointerup', lache); cv.addEventListener('pointercancel', lache);
-cv.addEventListener('wheel', e => { e.preventDefault(); zoomMain = true; cam.e = Math.min(80, Math.max(0.15, cam.e * Math.exp(e.deltaY * 0.0012))); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e), a = monde(p); zoomMain = true; cam.e = Math.min(80, Math.max(0.15, cam.e * Math.exp(e.deltaY * 0.0012))); const b = monde(p); cam.x += a[0] - b[0]; cam.y += a[1] - b[1]; }, { passive: false });
 cv.addEventListener('dblclick', () => { zoomMain = false; });
 
 /* ---------- boucle ---------- */
@@ -640,17 +807,43 @@ window.__trois = { moteur: T3, etat: window.etat3, va: x => { va(Math.round(x / 
       relation: String.raw`R=\frac{(m_A+m_B+m_C)^2}{m_A m_B+m_A m_C+m_B m_C}>27`,
       defs: [['Points L₄ et L₅', 'Les deux sommets de triangle équilatéral formés avec deux gros corps : un petit corps peut y rester.'], ['Repère tournant', 'Repère qui suit la direction de A vers B : le triangle y paraît immobile tant qu’il tient.']],
       piege: 'Équilibre ne veut pas dire stabilité. Un crayon debout sur sa pointe est en équilibre, lui aussi.' },
-    { titre: 'À toi',
-      regarde: 'Une paire serrée et un troisième corps lointain, ce que font la plupart des étoiles triples durables. Tu peux tout changer : positions, flèches de vitesse, masses.',
+    { titre: 'Ceux qui tiennent',
+      regarde: 'Deux étoiles serrées, et une planète qui fait le tour des deux. Chaque bouton lance un autre système qui dure : la légende, dans la scène, dit ce qui le tient.',
+      prediction: { q: 'La planète de Kepler-16 tourne à 0,70 UA de ses deux étoiles. On la place à 0,45 UA, sur un cercle. Que devient-elle ?', choix: ['Elle tourne plus vite, et tient', 'Elle finit éjectée'], bonne: 1, explication: 'Elle est éjectée en quelques tours. À cette distance, elle passe si près des étoiles que leur ronde la tire tantôt en avant, tantôt en arrière, jusqu’à lui donner l’énergie de partir. Le bouton « Trop près » le montre.' },
       suivi,
       essais: [
-        { t: 'Déplace un corps, ou change sa flèche de vitesse.', fait: (e, m) => m.d && e.edits > m.d.edits && e.modifie },
+        { t: 'Pousse un système stable et suis-le jusqu’à t = 40.', fait: e => e.pousse && e.preset !== 'tropPres' && e.t > 40 && e.esc < 0 },
+        { t: 'Lance « Trop près » et attends l’éjection.', fait: e => e.preset === 'tropPres' && e.esc >= 0 },
+        { t: 'Choisis les troyens et tourne avec eux.', fait: e => e.preset === 'troyens' && e.tourne } ],
+      pourquoi: 'La plupart de ces systèmes sont des problèmes à deux corps <b>emboîtés</b> : une paire serrée agit de loin presque comme un seul point. Les troyens et le collier tiennent autrement, parce qu’une masse domine toutes les autres. Le huit reste une exception.',
+      relation: String.raw`T^2=\frac{a^3}{M_{\text{intérieur}}}\qquad(\text{années, UA, masses solaires})`,
+      defs: [['Système hiérarchique', 'Système où chaque corps lointain tourne autour d’un groupe nettement plus serré que lui.'], ['Planète circumbinaire', 'Planète qui tourne autour de deux étoiles à la fois.'], ['Stable', 'Ici : rien ne s’échappe ni ne se heurte pendant 300 unités de temps (48 ans), même après une poussée de 1 %.']],
+      piege: 'Croire qu’une orbite plus proche est toujours mieux tenue. Autour d’une étoile seule, oui ; autour de deux, il existe une distance minimale.' },
+    { titre: 'Trois soleils',
+      regarde: 'Trois soleils et une planète : c’est la prémisse du <i>Problème à trois corps</i>, le roman de Liu Cixin. Tant que la planète tourne autour d’un seul soleil, l’ère est régulière. Quand un autre s’approche, l’ère devient chaotique. Le bandeau montre son ciel.',
+      prediction: { q: 'La planète part autour de A. Combien de soleils différents aura-t-elle suivis avant t = 90 ?', choix: ['Un seul', 'Deux', 'Les trois'], bonne: 2, explication: 'Elle suit A jusque vers t = 14, B jusque vers t = 63, puis C jusque vers t = 89. À chaque passage serré, un soleil la prend à un autre.' },
+      suivi,
+      essais: [
+        { t: 'Change la vitesse et suis la planète jusqu’à ce qu’elle tourne autour de C.', fait: (e, m) => m.d && e.vit !== m.d.vit && e.suivi === 2 && e.t > 60 },
+        { t: 'Trouve un moment où la planète dépasse 100 °C.', fait: e => e.temp > 100 && e.t > 1 },
+        { t: 'Déplace un peu la planète, puis regarde si son histoire se répète jusqu’à t = 30.', fait: (e, m) => m.d && e.edits > m.d.edits && e.t > 30 } ],
+      pourquoi: 'Près d’un soleil, la planète le sent bien plus que les deux autres : son orbite reste presque régulière. Les soleils, eux, tournent l’un autour de l’autre sans jamais se répéter. Tôt ou tard, l’un d’eux passe assez près pour <b>dévier la planète</b> ; elle change alors de soleil, ou reste entre les trois. Un habitant ne pourrait pas prévoir loin la prochaine ère : une petite erreur sur le départ grandit à chaque rencontre.',
+      relation: String.raw`T=255\ \text{K}\times\Bigl(\sum_{i=1}^{3}\frac{L_i}{r_i^{2}}\Bigr)^{1/4}`,
+      vivant: e => e.temp === null ? '' : String.raw`T=${Math.round(e.temp + 273)}\ \text{K}=${Math.round(e.temp)}\ ^\circ\text{C}`,
+      defs: [['Ère régulière', 'Ici : la planète est liée à un soleil, et les deux autres sont au moins 2,5 fois plus loin.'], ['Température', 'Calculée d’après la lumière reçue des trois soleils, sans atmosphère ni effet de serre. Pour la Terre, ce calcul donne −18 °C.']],
+      piege: 'Croire que cette planète rejoue le roman. Le départ a été choisi par ordinateur parce qu’il montre plusieurs ères en peu de temps ; un autre départ donne une autre histoire.' },
+    { titre: 'À toi',
+      regarde: 'Choisis le nombre d’étoiles et de planètes : chaque composition part d’un arrangement qui tient. Ensuite, tout se règle : positions, flèches de vitesse, masses.',
+      suivi,
+      essais: [
+        { t: 'Compose une étoile seule entourée d’au moins trois planètes.', fait: e => e.preset === 'compo' && e.nE === 1 && e.nP >= 3 },
         { t: 'Défi : provoque une éjection avec un départ que tu as modifié.', fait: e => e.modifie && e.esc >= 0 && e.t > 2 },
         { t: 'Défi : garde un départ modifié lié, sans éjection ni collision, jusqu’à t = 60.', fait: e => e.modifie && e.t > 60 && e.esc < 0 && e.fin !== 'collision' } ],
-      pourquoi: 'Un système à trois corps tient longtemps quand il se comporte comme deux problèmes à deux corps emboîtés : une binaire serrée, et un corps lointain qui la voit presque comme un seul point. Rapproche le troisième, et l’emboîtement se défait.',
+      pourquoi: 'Une planète pèse si peu que les étoiles l’ignorent presque : elle suit leur mouvement sans le changer. Ajouter une étoile est autre chose, car elle tire sur toutes les autres. Pour qu’un tel système dure, les distances doivent rester <b>emboîtées</b>. Rapproche l’étoile lointaine, et l’emboîtement se défait.',
       relation: String.raw`E=\sum_i \tfrac12 m_i v_i^2-\sum_{i\lt j}\frac{G\,m_i m_j}{r_{ij}}=\text{constante}`,
-      defs: [['Système hiérarchique', 'Deux corps proches et un troisième nettement plus loin (ici, la distance est 7,5 fois plus grande).']],
-      piege: 'Après un geste, le centre de masse est ramené au repos : tes vitesses sont décalées toutes les trois de la même quantité, ce qui ne change rien au mouvement relatif.' }
+      vivant: e => { const n = e.m.length; return String.raw`n=${n}\;\Rightarrow\;\frac{n(n-1)}{2}=${n * (n - 1) / 2}\ \text{attraction${n > 2 ? 's' : ''}}`; },
+      defs: [['Étoile, planète', 'Ici, seule la masse les distingue : moins de 0,02 masse solaire, c’est une planète. Une masse terrestre vaut 0,000003 masse solaire.']],
+      piege: 'Après un geste, le centre de masse est ramené au repos : toutes les vitesses sont décalées de la même quantité, ce qui ne change rien au mouvement relatif.' }
   ];
   const etapes = [...document.querySelectorAll('#stepper .seg')].map((b, i) => ({ code: b.querySelector('b').textContent, titre: fiches[i].titre, scenes: [+b.dataset.a] }));
   Fiche.init({ etapes, fiches, lectures: '#lectures', etat: window.etat3, aller: window.allerScene,
